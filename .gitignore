@@ -1,0 +1,13 @@
+# Compiled object files and binaries
+*.o
+qbRay
+
+# macOS
+.DS_Store
+
+# Vendored SDL2 framework (install SDL2 via Homebrew instead)
+library/
+
+# Editor / IDE
+.vscode/
+.idea/
