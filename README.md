@@ -1,6 +1,6 @@
 # 3D Ray Tracer
 
-A ray tracer I built from scratch in C++ using SDL2 for real-time display.
+A ray tracer built from scratch in C++ using SDL2 for real-time display.
 
 It supports reflections, refractions, shadows, texturing, anti-aliasing, and multithreaded rendering across multiple CPU cores.
 
