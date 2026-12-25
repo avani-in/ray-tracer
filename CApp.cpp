@@ -39,6 +39,10 @@ bool CApp::OnInit()
 		//Show result
 		SDL_RenderPresent(pRenderer);
 
+		//Auto-save the rendered image
+		m_image.SaveBMP("output.bmp");
+		std::cout << "Image saved to output.bmp" << std::endl;
+
 	}
 	else
 	{
@@ -68,7 +72,17 @@ return 0;
 void CApp::OnEvent(SDL_Event *event)
 {
 	if (event->type == SDL_QUIT)
-	{ isRunning = false; }
+	{
+		isRunning = false;
+	}
+	else if (event->type == SDL_KEYDOWN)
+	{
+		if (event->key.keysym.sym == SDLK_s)
+		{
+			m_image.SaveBMP("output.bmp");
+			std::cout << "Image saved to output.bmp" << std::endl;
+		}
+	}
 }
 
 void CApp::OnLoop()

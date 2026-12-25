@@ -112,7 +112,7 @@ qbVector4<T>::qbVector4()
 {
 	m_v1 = static_cast<T>(0.0);
 	m_v2 = static_cast<T>(0.0);
-	m_v2 = static_cast<T>(0.0);
+	m_v3 = static_cast<T>(0.0);
 	m_v4 = static_cast<T>(0.0);
 }
 
@@ -136,8 +136,8 @@ qbVector4<T>::qbVector4(const qbVector<T> &inputData)
 		
 	m_v1 = inputData.GetElement(0);
 	m_v2 = inputData.GetElement(1);
-	m_v2 = inputData.GetElement(2);
-	m_v3 = inputData.GetElement(3);
+	m_v3 = inputData.GetElement(2);
+	m_v4 = inputData.GetElement(3);
 	
 }
 
@@ -199,12 +199,11 @@ void qbVector4<T>::Normalize()
 {
 	// Compute the vector norm.
 	T vecNorm = this->norm();
-	T denominator = static_cast<T>(1.0) / vecNorm;
-	
-	m_v1 = m_v1 / denominator;
-	m_v2 = m_v2 / denominator;
-	m_v3 = m_v3 / denominator;
-	m_v4 = m_v4 / denominator;
+
+	m_v1 = m_v1 / vecNorm;
+	m_v2 = m_v2 / vecNorm;
+	m_v3 = m_v3 / vecNorm;
+	m_v4 = m_v4 / vecNorm;
 }
 
 /* **************************************************************************************************

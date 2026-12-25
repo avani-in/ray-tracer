@@ -1,4 +1,6 @@
 #include "qbImage.hpp"
+#include <algorithm>
+#include <cstdio>
 
 
 //Default constructor
@@ -115,6 +117,68 @@ void qbImage::InitTexture()
 	SDL_Surface *tempSurface = SDL_CreateRGBSurface(0, m_xSize, m_ySize, 32, rmask, gmask, bmask, amask);
 	m_pTexture = SDL_CreateTextureFromSurface(m_pRenderer, tempSurface);		
 	SDL_FreeSurface(tempSurface);
+}
+
+//Function to save the image to a BMP file
+bool qbImage::SaveBMP(const std::string &filename)
+{
+	// BMP file format: header (14 bytes) + info header (40 bytes) + pixel data
+	int rowSize = ((3 * m_xSize + 3) / 4) * 4; // rows padded to 4-byte boundary
+	int dataSize = rowSize * m_ySize;
+	int fileSize = 54 + dataSize;
+
+	// BMP file header (14 bytes)
+	unsigned char fileHeader[14] = {
+		'B', 'M',                              // signature
+		0, 0, 0, 0,                            // file size (filled below)
+		0, 0, 0, 0,                            // reserved
+		54, 0, 0, 0                            // pixel data offset
+	};
+	fileHeader[2] = (unsigned char)(fileSize);
+	fileHeader[3] = (unsigned char)(fileSize >> 8);
+	fileHeader[4] = (unsigned char)(fileSize >> 16);
+	fileHeader[5] = (unsigned char)(fileSize >> 24);
+
+	// BMP info header (40 bytes)
+	unsigned char infoHeader[40] = {0};
+	infoHeader[0] = 40;                        // header size
+	infoHeader[4]  = (unsigned char)(m_xSize);
+	infoHeader[5]  = (unsigned char)(m_xSize >> 8);
+	infoHeader[6]  = (unsigned char)(m_xSize >> 16);
+	infoHeader[7]  = (unsigned char)(m_xSize >> 24);
+	infoHeader[8]  = (unsigned char)(m_ySize);
+	infoHeader[9]  = (unsigned char)(m_ySize >> 8);
+	infoHeader[10] = (unsigned char)(m_ySize >> 16);
+	infoHeader[11] = (unsigned char)(m_ySize >> 24);
+	infoHeader[12] = 1;                        // color planes
+	infoHeader[14] = 24;                       // bits per pixel
+
+	FILE *f = fopen(filename.c_str(), "wb");
+	if (!f) return false;
+
+	fwrite(fileHeader, 1, 14, f);
+	fwrite(infoHeader, 1, 40, f);
+
+	// Write pixel data (BMP is bottom-up, BGR order)
+	unsigned char *row = new unsigned char[rowSize];
+	for (int y = m_ySize - 1; y >= 0; --y)
+	{
+		memset(row, 0, rowSize);
+		for (int x = 0; x < m_xSize; ++x)
+		{
+			unsigned char r = static_cast<unsigned char>(std::min(std::max(m_rChannel.at(x).at(y), 0.0), 255.0));
+			unsigned char g = static_cast<unsigned char>(std::min(std::max(m_gChannel.at(x).at(y), 0.0), 255.0));
+			unsigned char b = static_cast<unsigned char>(std::min(std::max(m_bChannel.at(x).at(y), 0.0), 255.0));
+			row[x * 3 + 0] = b;
+			row[x * 3 + 1] = g;
+			row[x * 3 + 2] = r;
+		}
+		fwrite(row, 1, rowSize, f);
+	}
+
+	delete[] row;
+	fclose(f);
+	return true;
 }
 
 //Function to convert colors to Unint32

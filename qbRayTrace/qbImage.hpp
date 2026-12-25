@@ -30,6 +30,9 @@ public:
 	int GetXSize();
 	int GetYSize();
 
+	//function to save the image to a BMP file
+	bool SaveBMP(const std::string &filename);
+
 private:
 	Uint32 ConvertColor(const double red, const double green, const double blue);
 	void InitTexture();

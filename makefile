@@ -8,7 +8,7 @@ LIBS = -L/opt/homebrew/lib -lSDL2
 
 
 # Define any flags
-CFLAGS = -std=c++17 -I/opt/homebrew/include -O3 -ffast-math
+CFLAGS = -std=c++17 -I/opt/homebrew/include -g -O2
 
 # Define the object files that we need to use
 objects = main.o \

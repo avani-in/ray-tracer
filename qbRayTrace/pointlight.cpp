@@ -18,25 +18,53 @@ bool qbRT::PointLight::ComputeIllumination (const qbVector<double> &intPoint, co
 {
     //construct a vector pointing from intersection point to light
     qbVector<double> lightDir = (m_location - intPoint).Normalized();
+    double lightDist = (m_location - intPoint).norm();
 
-    //compute a starting point
-    qbVector<double> startPoint = intPoint;
+    //offset the start point slightly along the normal to avoid self-intersection (shadow acne)
+    qbVector<double> startPoint = intPoint + localNormal * 0.001;
+
+    //cast a shadow ray toward the light
+    qbRT::Ray shadowRay(startPoint, startPoint + lightDir);
+    qbVector<double> shadowIntPoint(3);
+    qbVector<double> shadowNormal(3);
+    qbVector<double> shadowColor(3);
+
+    bool inShadow = false;
+    for (auto sceneObject : objectList)
+    {
+        if (sceneObject != currentObject)
+        {
+            bool shadowInt = sceneObject -> TestIntersections(shadowRay, shadowIntPoint, shadowNormal, shadowColor);
+            if (shadowInt)
+            {
+                double shadowDist = (shadowIntPoint - startPoint).norm();
+                if (shadowDist < lightDist)
+                {
+                    inShadow = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (inShadow)
+    {
+        color = m_color;
+        intensity = 0.0;
+        return false;
+    }
 
     //compute angle between local normal and light ray
-    //note that we assume localNormal is unit vector
     double angle = acos(qbVector<double>::dot(localNormal, lightDir));
 
-    //if the normal is pointing away from the light, then we have no illumination
     if (angle > 1.5708)
     {
-        //no illumination
         color = m_color;
         intensity = 0.0;
         return false;
     }
     else
     {
-        //we do have illumination
         color = m_color;
         intensity = m_intensity * (1.0 - (angle/1.5708));
         return true;

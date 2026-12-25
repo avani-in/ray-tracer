@@ -21,8 +21,15 @@ bool qbRT::ObjectBase::TestIntersections(const Ray &castRay, qbVector<double> &i
     return false;
 }
 
+// Function to set the transform.
+bool qbRT::ObjectBase::SetTransform(const qbRT::GTform &transform)
+{
+    m_transformMatrix = transform;
+    return true;
+}
+
 //Function to test whether two floating-point numbers are close to being equal.
-bool CloseEnough(const double f1, const double f2)
+bool qbRT::ObjectBase::CloseEnough(const double f1, const double f2)
 {
     return fabs(f1-f2) < EPSILON;
 }
