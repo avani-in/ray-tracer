@@ -37,6 +37,10 @@ The render will show up in an SDL window and automatically save to `output.bmp` 
 - Multithreaded — splits work across all available cores using std::thread
 - Exports to BMP
 
+## Credit
+
+The base ray tracer code was built following [QuantitativeBytes](https://www.youtube.com/c/QuantitativeBytes) on YouTube. I expanded on it by adding refraction with Fresnel blending, additional geometry types (planes, cylinders), a material/texture system, shadow rays, anti-aliasing, multithreaded rendering, and BMP export.
+
 ## The default scene
 
 The scene that comes with the project has a checkerboard floor, a mirror sphere, a glass sphere with refraction, some colored matte/glossy spheres, a couple of cylinders, and three-point lighting.
